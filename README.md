@@ -44,6 +44,49 @@ Managing software projects, team members, permissions and repository information
 
 ## System Design
 The proposed architecture uses a React and TypeScript interface, a Wasp and Node.js application layer, Prisma for database access and PostgreSQL for relational data storage. The security design centers on organization-scoped access and role-based authorization, with external integrations for repository management and payments.
+## Application Workflow
+1. A user signs in and creates or joins an organization.
+2. The organization owner invites team members and assigns appropriate roles.
+3. Team members create and organize projects within their workspace.
+4. Connected GitHub repositories provide development activity and project context.
+5. Access checks restrict each operation to authorized members of the corresponding organization.
+6. Workspace events feed activity records and administrative oversight.
+
+## Architecture Diagram
+```mermaid
+flowchart TD
+    U[User] --> F[React / TypeScript Interface]
+    F --> B[Wasp / Node.js Backend]
+    B --> A[Authentication and Authorization]
+    A --> T[Tenant-Scoped Operations]
+    T --> P[Prisma ORM]
+    P --> D[(PostgreSQL)]
+    T --> G[GitHub API]
+    T --> R[Razorpay API]
+    G --> W[Webhook Processing]
+    R --> W
+    W --> B
+```
+
+## Core Data Model
+| Entity | Responsibility |
+|---|---|
+| User | Account identity and authentication |
+| Organization | Independent workspace and administrative boundary |
+| Membership | User-to-organization association and assigned role |
+| Project | Engineering project belonging to a workspace |
+| Repository | Connected source-code repository |
+| Activity Log | Records of important workspace operations |
+
+## Practical Use Case
+A startup with multiple engineering teams creates separate workspaces for its products. Each workspace has its own projects, members and linked repositories. Administrators manage permissions while developers access the resources relevant to their teams. The architecture is intended to prevent unauthorized cross-workspace access.
+
+## Design Principles
+- Tenant isolation and least-privilege access
+- Modular and maintainable architecture
+- Server-side validation of permissions
+- Secure handling of tokens and integration credentials
+- Responsive, consistent user experience
 
 ## Technology Stack
 - **Frontend:** React, TypeScript
